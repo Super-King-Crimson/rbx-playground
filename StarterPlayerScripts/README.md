@@ -11,6 +11,9 @@
 - An Instance, not a script.
 - Has [roblox documentation](https://create.roblox.com/docs/reference/engine/classes/PlayerScripts#RegisterComputerCameraMovementMode) too so don't even trip
 
+# PlayerScriptsLoader.client.luau
+- Loads PlayerModule/init.luau
+
 # PlayerModule/init.luau
 - Represents a player (has a camera and controls).
 - The module script itself returns `PlayerModule.new()`, which is strange.
@@ -44,13 +47,13 @@
 "CameraMaxZoomDistance",
 "CameraMode",
 "DevCameraOcclusionMode",
-"DevComputerCameraMode",
-"DevTouchCameraMode",
+"DevComputerCameraMode", (Corresponds to StarterPlayer.DevComputerCameraMovementMode)
+"DevTouchCameraMode", (Corresponds to StarterPlayer.DevTouchCameraMovementMode)
 
 -- Character movement mode
 "DevComputerMovementMode",
 "DevTouchMovementMode",
-"DevEnableMouseLock",
+"DevEnableMouseLock", (Corresponds to StarterPlayer.EnableMouseLockOption)
 ```
 
 - `USER_GAME_SETTINGS_PROPERTIES: {}` (PRIVATE STATIC)
@@ -77,13 +80,26 @@
 
 ## Methods
 - `new(): CameraModule` (STATIC)
-    - Standard `new()` function. Instantiates a bunch of classes, toggles certain parts of the code based on your FFlags (whatever that means), and creates a bunch of connections tying the lifespan of the instantiated stuff to the player and certain actions they can take (like plugging in a controller or switching camera type in menu)
+    - Standard `new()` function. Instantiates a bunch of fields, toggles certain parts of the code based on your FFlags (whatever that means), and creates a bunch of connections tying the lifespan of the instantiated stuff to the player and certain actions they can take (like plugging in a controller or switching camera type in menu)
+
 - `ActivateCameraController(self: CameraModule) -> (),`
+    - Apparently there's a legacy camera type at `workspace.CurrentCamera.CameraType`. It also gets a camera movement mode at `self:GetCameraMovementModeFromSettings()`.
+    - All of the legacy camera types are handled individually and mapped to modern camera movement modes if possible.
+    - If a camera type is unable to be mapped, the `LegacyCamera` module is used.
+    - Otherwise a camera module is assigned from the camera movement mode, which is then activated. Old camera modules are deactivated but not destroyed.
 - `ActivateOcclusionModule(self: CameraModule, occlusionMode: Enum.DevCameraOcclusionMode) -> (),`
+    - Occlusion is how the camera handles objects that get between the camera and the subject.
+    - The occlusion modes are `Poppercam`/`Zoom` (zoom into the subject) and `Invisicam` (make objects between them semi-transparent)
+    - It seems like any instantiated occlusion modules are saved in `instantiatedOcclusionModules`, indexed by the instance of the ModuleScript
+    - Only sends modules what they need. Invisicam only needs the local player's character, so it branches off with an if statement and doesn't send anything else.
+    - You could probably create your own custom occlusion script and put a reference directly to it in this script.
 - `GetCameraMovementModeFromSettings(self: CameraModule) -> Enum.ComputerCameraMovementMode | Enum.DevComputerCameraMovementMode,`
+    - Simple getter function. Uses some `CameraUtils` functions to convert camera touch enum to 'standard'. Whatever that means!
+    - Apparently there's a setting called `Enum.DevComputerCameraMovementMode.UserChoice` that if enabled lets the user pick their camera mode.
 - `OnPreferredInputChanged(self: CameraModule) -> (),`
 - `OnCameraSubjectChanged(self: CameraModule) -> (),`
 - `OnCameraTypeChanged(self: CameraModule, newCameraType: Enum.CameraType) -> (),`
+    - TODO
 - `OnCharacterAdded(self: CameraModule, character: Model, player: Player) -> (),`
 - `OnCharacterRemoving(self: CameraModule, character: Model, player: Player) -> (),`
 - `OnCurrentCameraChanged(self: CameraModule) -> (),`
@@ -93,6 +109,10 @@
 - `OnMouseLockToggled(self: CameraModule) -> (),`
 - `OnUserGameSettingsPropertyChanged(self: CameraModule, propertyName: string) -> (),`
 - `ShouldUseVehicleCamera(self: CameraModule) -> boolean,`
+    - You should only use Vehicle Camera if all the following conditions are true:
+        - The camera type is `Custom` or `Follow`.
+        - There is a camera subject and it is a `VehicleSeat` instance.
+        - The occlusion mode is NOT `Invisicam`.
 - `Update(self: CameraModule, dt: number) -> (),`
 
 # PlayerModule/CameraModule/CameraUtils.luau
