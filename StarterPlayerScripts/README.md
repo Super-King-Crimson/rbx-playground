@@ -99,7 +99,7 @@
 - `OnPreferredInputChanged(self: CameraModule) -> (),`
 - `OnCameraSubjectChanged(self: CameraModule) -> (),`
 - `OnCameraTypeChanged(self: CameraModule, newCameraType: Enum.CameraType) -> (),`
-    - TODO
+    - If the camera type is Scriptable and the MouseBehavior is Lock Center it calls the method:`restoreMouseBehavior` method`CameraUtils` 
 - `OnCharacterAdded(self: CameraModule, character: Model, player: Player) -> (),`
 - `OnCharacterRemoving(self: CameraModule, character: Model, player: Player) -> (),`
 - `OnCurrentCameraChanged(self: CameraModule) -> (),`

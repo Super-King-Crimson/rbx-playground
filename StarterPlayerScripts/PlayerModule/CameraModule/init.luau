@@ -457,8 +457,7 @@ function CameraModule:OnCameraSubjectChanged()
 	self:ActivateCameraController()
 end
 
-function CameraModule:OnCameraTypeChanged(newCameraType: Enum.CameraType)
-	if newCameraType == Enum.CameraType.Scriptable then
+function CameraModule:OnCameraTypeChanged(newCameraType: Enum.CameraType) if newCameraType == Enum.CameraType.Scriptable then
 		if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
 			CameraUtils.restoreMouseBehavior()
 		end
