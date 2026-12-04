@@ -19,15 +19,14 @@
 - The module script itself returns `PlayerModule.new()`, which is strange.
 
 ## Fields
-- `cameras: CameraModule`
-- `controls: ControlModule`
+### cameras: CameraModule
+### controls: ControlModule
 
 ## Methods
-- `new(): PlayerModule` (STATIC)
----
-- `GetCameras(self: PlayerModule): CameraModule`
-- `GetControls(self: PlayerModule): ControlModule`
-- `GetClickToMoveController(self: PlayerModule): typeof(self.controls:GetClickToMoveController())`
+### new(): PlayerModule
+### GetCameras(self: PlayerModule): CameraModule
+### GetControls(self: PlayerModule): ControlModule
+### GetClickToMoveController(self: PlayerModule): typeof(self.controls:GetClickToMoveController())
 
 # PlayerModule/CameraModule/init.luau
 - Handles all the players' camera controls.
@@ -36,12 +35,12 @@
 - TODO: There are also some FFlags which idk about ig i'll come back to it
 
 ## Types
-- there will probably be types for this later. lol!
-- `type Generic = any`
-- `type GenericOptional = any?`
+- It says that these types are placeholders
+### type Generic = any
+### type GenericOptional = any?
 
-## Fields
-- `PLAYER_CAMERA_PROPERTIES: {}` (PRIVATE STATIC)
+## Statics
+### local PLAYER_CAMERA_PROPERTIES = {...}
 ```
 "CameraMinZoomDistance",
 "CameraMaxZoomDistance",
@@ -56,7 +55,7 @@
 "DevEnableMouseLock", (Corresponds to StarterPlayer.EnableMouseLockOption)
 ```
 
-- `USER_GAME_SETTINGS_PROPERTIES: {}` (PRIVATE STATIC)
+### local USER_GAME_SETTINGS_PROPERTIES = {...}
 ```
 "ComputerCameraMovementMode",
 "ComputerMovementMode",
@@ -68,52 +67,102 @@
 "TouchMovementMode",
 ```
 
-- `activeCameraController: GenericOptional`
-- `activeMouseLockController: GenericOptional`
-- `activeOcclusionModule: GenericOptional`
-- `activeTransparencyController: Generic`
-- `cameraSubjectChangedConn: RBXScriptConnection?`
-- `cameraTypeChangedConn: RBXScriptConnection?`
-- `connectionUtil: ConnectionUtil.ConnectionUtil?`
-- `currentComputerCameraMovementMode: Enum.ComputerCameraMovementMode? | Enum.DevComputerCameraMovementMode?`
-- `occlusionMode: Enum.DevCameraOcclusionMode?`
+## Fields
+### CameraModule.activeCameraController: GenericOptional
+### CameraModule.activeMouseLockController: GenericOptional
+### CameraModule.activeOcclusionModule: GenericOptional
+### CameraModule.activeTransparencyController: Generic
+### CameraModule.cameraSubjectChangedConn: RBXScriptConnection?
+### CameraModule.cameraTypeChangedConn: RBXScriptConnection?
+### CameraModule.connectionUtil: ConnectionUtil.ConnectionUtil?
+### CameraModule.currentComputerCameraMovementMode: Enum.ComputerCameraMovementMode? | Enum.DevComputerCameraMovementMode?
+### CameraModule.occlusionMode: Enum.DevCameraOcclusionMode?
 
 ## Methods
-- `new(): CameraModule` (STATIC)
-    - Standard `new()` function. Instantiates a bunch of fields, toggles certain parts of the code based on your FFlags (whatever that means), and creates a bunch of connections tying the lifespan of the instantiated stuff to the player and certain actions they can take (like plugging in a controller or switching camera type in menu)
+### CameraModule.new()
+- Standard `new()` function. Instantiates a bunch of fields, toggles certain parts of the code based on your FFlags (whatever that means), and creates a bunch of connections tying the lifespan of the instantiated stuff to the player and certain actions they can take (like plugging in a controller or switching camera type in menu)
 
-- `ActivateCameraController(self: CameraModule) -> (),`
-    - Apparently there's a legacy camera type at `workspace.CurrentCamera.CameraType`. It also gets a camera movement mode at `self:GetCameraMovementModeFromSettings()`.
-    - All of the legacy camera types are handled individually and mapped to modern camera movement modes if possible.
-    - If a camera type is unable to be mapped, the `LegacyCamera` module is used.
-    - Otherwise a camera module is assigned from the camera movement mode, which is then activated. Old camera modules are deactivated but not destroyed.
-- `ActivateOcclusionModule(self: CameraModule, occlusionMode: Enum.DevCameraOcclusionMode) -> (),`
-    - Occlusion is how the camera handles objects that get between the camera and the subject.
-    - The occlusion modes are `Poppercam`/`Zoom` (zoom into the subject) and `Invisicam` (make objects between them semi-transparent)
-    - It seems like any instantiated occlusion modules are saved in `instantiatedOcclusionModules`, indexed by the instance of the ModuleScript
-    - Only sends modules what they need. Invisicam only needs the local player's character, so it branches off with an if statement and doesn't send anything else.
-    - You could probably create your own custom occlusion script and put a reference directly to it in this script.
-- `GetCameraMovementModeFromSettings(self: CameraModule) -> Enum.ComputerCameraMovementMode | Enum.DevComputerCameraMovementMode,`
-    - Simple getter function. Uses some `CameraUtils` functions to convert camera touch enum to 'standard'. Whatever that means!
-    - Apparently there's a setting called `Enum.DevComputerCameraMovementMode.UserChoice` that if enabled lets the user pick their camera mode.
-- `OnPreferredInputChanged(self: CameraModule) -> (),`
-- `OnCameraSubjectChanged(self: CameraModule) -> (),`
-- `OnCameraTypeChanged(self: CameraModule, newCameraType: Enum.CameraType) -> (),`
-    - If the camera type is Scriptable and the MouseBehavior is Lock Center it calls the method:`restoreMouseBehavior` method`CameraUtils` 
-- `OnCharacterAdded(self: CameraModule, character: Model, player: Player) -> (),`
-- `OnCharacterRemoving(self: CameraModule, character: Model, player: Player) -> (),`
-- `OnCurrentCameraChanged(self: CameraModule) -> (),`
-- `OnLocalPlayerCameraPropertyChanged(self: CameraModule, propertyName: string) -> (),`
-- `OnPlayerAdded(self: CameraModule, player: Player) -> (),`
-- `OnPlayerRemoving(self: CameraModule, player: Player) -> (),`
-- `OnMouseLockToggled(self: CameraModule) -> (),`
-- `OnUserGameSettingsPropertyChanged(self: CameraModule, propertyName: string) -> (),`
-- `ShouldUseVehicleCamera(self: CameraModule) -> boolean,`
-    - You should only use Vehicle Camera if all the following conditions are true:
-        - The camera type is `Custom` or `Follow`.
-        - There is a camera subject and it is a `VehicleSeat` instance.
-        - The occlusion mode is NOT `Invisicam`.
-- `Update(self: CameraModule, dt: number) -> (),`
+### CameraModule:GetCameraMovementModeFromSettings(): Enum.ComputerCameraMovementMode | Enum.DevComputerCameraMovementMode
+- Simple getter function. Uses some `CameraUtils` functions to convert camera touch enum to 'standard'. Whatever that means!
+- Apparently there's a setting called `Enum.DevComputerCameraMovementMode.UserChoice` that if enabled lets the user pick their camera mode.
+
+### CameraModule:ActivateOcclusionModule(occlusionMode: Enum.DevCameraOcclusionMode)
+- Occlusion is how the camera handles objects that get between the camera and the subject.
+- The occlusion modes are `Poppercam`/`Zoom` (zoom into the subject) and `Invisicam` (make objects between them semi-transparent)
+- It seems like any instantiated occlusion modules are saved in `instantiatedOcclusionModules`, indexed by the instance of the ModuleScript
+- Only sends modules what they need. Invisicam only needs the local player's character, so it branches off with an if statement and doesn't send anything else.
+- You could probably create your own custom occlusion script and put a reference directly to it in this script.
+
+### CameraModule:ShouldUseVehicleCamera(): boolean
+- You should only use Vehicle Camera if all the following conditions are true:
+    - The camera type is `Custom` or `Follow`.
+    - There is a camera subject and it is a `VehicleSeat` instance.
+    - The occlusion mode is NOT `Invisicam`.
+
+### CameraModule:ActivateCameraController()
+- Apparently there's a legacy camera type at `workspace.CurrentCamera.CameraType`. It also gets a camera movement mode at `self:GetCameraMovementModeFromSettings()`.
+- All of the legacy camera types are handled individually and mapped to modern camera movement modes if possible.
+- If a camera type is unable to be mapped, the `LegacyCamera` module is used.
+- Otherwise a camera module is assigned from the camera movement mode, which is then activated. Old camera modules are deactivated but not destroyed.
+
+### CameraModule:OnCameraSubjectChanged()
+- Calls `self.activeTransparencyController:SetSubject(cameraSubject)` and `self.activeOcclusionModule:OnCameraSubjectChanged(cameraSubject)` if they exist, then calls `self:ActivateCameraController()`.
+
+### CameraModule:OnCameraTypeChanged(newCameraType: Enum.CameraType)
+- If the new camera type is Scriptable and `UserInputService.MouseBehavior` is `LockCenter` the method `CameraUtils.restoreMouseBehavior()` is called. Regardless, `self:ActivateCameraController()` is called.
+    - Callback of `currentCamera:GetPropertyChangedSignal("CameraType")`
+
+### CameraModule:OnCurrentCameraChanged()
+- Asserts that `workspace.CurrentCamera` exists. Disconnects `self.cameraSubjectChangedConn` and `self.cameraTypeChangedConn`, then reconnects them using `self:OnCameraSubjectChanged()` and `self:OnCameraTypeChanged(currentCamera.CameraType)`
+- It seems that `self.cameraSubjectChangedConn` is a connection that listens to `workspace.CurrentCamera.CameraSubject` and calls `self:OnCameraSubjectChanged()` and `self.cameraTypeChangedConn`, listens to `workspace.CurrentCamera.CameraType` and calls `self:OnCameraTypeChanged()`
+
+### CameraModule:OnLocalPlayerCameraPropertyChanged(propertyName: string)
+- Accepts an entry from `PLAYER_CAMERA_PROPERTIES`, doing the following:
+    - `CameraMode`: only handles switching to and from first person view.
+        - For some reason this is the snippet:
+        ```lua
+        -- Note: The case "Classic" is used for all other views and does not correspond only to the ClassicCamera module
+        if Players.LocalPlayer.CameraMode == Enum.CameraMode.LockFirstPerson then
+            -- Locked in first person, use ClassicCamera which supports 
+            if not self.activeCameraController or self.activeCameraController:GetModuleName() ~= "ClassicCamera" then
+                self:ActivateCameraController()
+            end
+
+            if self.activeCameraController then
+                self.activeCameraController:UpdateForDistancePropertyChange()
+            end
+        end
+        ```
+        - I don't know how this switches to ClassicCamera. Whatever!
+        - Anyways in the context of `CameraMode`, `Classic` just means not `LockFirstPerson` (`Enum.CameraMode` only has two members ig)
+    - `DevComputerCameraMode or DevTouchCameraMode`: simply calls `self:ActivateCameraController()`
+    - `DevCameraOcclusionMode`: calls `self:ActivateOcclusionModule(Players.LocalPlayer.DevCameraOcclusionMode)`
+    - `CameraMinZoomDistance or CameraMaxZoomDistance`: calls self.activeCameraController:UpdateForDistancePropertyChange()
+    - `DevTouchMovementMode or DevComputerMovementMode`: noop
+    - `DevEnableMouseLock`: contains no code, just the following comment:
+    ```
+    This is the enabling/disabling of "Shift Lock" mode, not LockFirstPerson (which is a CameraMode)
+    Note: Enabling and disabling of MouseLock mode is normally only a publish-time choice made via
+    the corresponding EnableMouseLockOption checkbox of StarterPlayer, and this script does not have
+    support for changing the availability of MouseLock at runtime (this would require listening to
+    Player.DevEnableMouseLock changes)
+    ```
+
+### CameraModule:OnUserGameSettingsPropertyChanged(propertyName: string)
+### CameraModule:OnPreferredInputChanged()
+### CameraModule:Update(dt)
+
+### CameraModule:OnCharacterAdded(char: Model, player: Player)
+- Forwards to `self.activeOcclusionModule:CharacterAdded()`.
+### CameraModule:OnCharacterRemoving(char, player)
+- Forwards to `self.activeOcclusionModule:CharacterRemoving()`.
+
+### CameraModule:OnPlayerAdded(player: Player)
+### CameraModule:OnPlayerRemoving(player: Player)
+### CameraModule:OnMouseLockToggled()
+
+### ActivateCameraController(self: CameraModule) -> ()
+
 
 # PlayerModule/CameraModule/CameraUtils.luau
 # PlayerModule/CameraModule/CameraInput.luau
