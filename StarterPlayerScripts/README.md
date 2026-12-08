@@ -7,12 +7,15 @@
     - I will then generate type annotations for the first item in the queue, again adding unfamiliar terms to the back of the queue.
     - Repeat until I've crawled through the whole of `StarterPlayerScripts` or died trying.
 
+## Note
+- Methods will be denoted as a class method with a colon and as a static method with a dot (in luau style!)
+
 # PlayerScripts
 - An Instance, not a script.
 - Has [roblox documentation](https://create.roblox.com/docs/reference/engine/classes/PlayerScripts#RegisterComputerCameraMovementMode) too so don't even trip
 
 # PlayerScriptsLoader.client.luau
-- Loads PlayerModule/init.luau
+- Loads `PlayerModule/init.luau`.
 
 # PlayerModule/init.luau
 - Represents a player (has a camera and controls).
@@ -32,14 +35,15 @@
 - Handles all the players' camera controls.
 - Will throw an error if run on the server (asserts that Players.LocalPlayer must exist).
 - Adds all Control Modes and Camera Modes to the Roblox User Settings screen (Esc)
-- TODO: There are also some FFlags which idk about ig i'll come back to it
+- Is a **Singleton**, calls `CameraModule.new` and returns an empty table.
+- ***TODO:*** There are also some FFlags which idk about ig i'll come back to it
 
 ## Types
 - It says that these types are placeholders
 ### type Generic = any
 ### type GenericOptional = any?
 
-## Statics
+## Constants
 ### local PLAYER_CAMERA_PROPERTIES = {...}
 ```
 "CameraMinZoomDistance",
@@ -159,22 +163,32 @@
 - Calls the following methods on `self.activeCameraController()`:
     - `UpdateMouseBehavior()`
     - `Update()`, which returns `newCameraCFrame` and `newCameraFocus`
-- If there is an occlusion module and it is not marked for being skipped, then change 
+    - If there is an occlusion module and it is not marked for being skipped, then call `self.activeOcclusionModule:Update(dt, newCameraCFrame, newCameraFocus)`. Replace `newCameraCFrame` and `newCameraFocus` with the things it returns
+- Sets `workspace.CurrentCamera` CFrame and Focus to the above variables
+- Call Update on `self.activeTransparencyController` if it exists
+- Calls the `CameraInput` module's `resetInputForFrameEnd` function
+- I assume this function is bound to `RenderStepped` or whatever tf it is nowadays
 
 ### CameraModule:OnCharacterAdded(char: Model, player: Player)
-- Forwards to `self.activeOcclusionModule:CharacterAdded()`.
+- Calls `self.activeOcclusionModule:CharacterAdded()`.
 
 ### CameraModule:OnCharacterRemoving(char, player)
-- Forwards to `self.activeOcclusionModule:CharacterRemoving()`.
+- Calls `self.activeOcclusionModule:CharacterRemoving()`.
 
 ### CameraModule:OnPlayerAdded(player: Player)
+- If the `FFlagUserPlayerConnectionMemoryLeak` is on, does something weird with `self.connectionUtil`. idrk i dont think it matters idk what FFlags are like I said
+- Otherwise just connects `player.CharacterAdded` and `player.CharacterRemoving` to `self` methods `OnCharacterAdded` and `OnCharacterRemoving`
+
 ### CameraModule:OnPlayerRemoving(player: Player)
+- If the FFlag thing happened it calls some `self.connectionUtil` to specially disconnect I assume
+
 ### CameraModule:OnMouseLockToggled()
-
-### ActivateCameraController(self: CameraModule) -> ()
-
+- If there is a mouse lock controller:
+    - get the offset and whether the mouse is locked or not (`self.activeMouseLockController:GetIsMouseLocked()` and `self.activeMouseLockController:GetMouseLockOffset()`)
+    - set them for the `activeCameraController` (`self.activeCameraController:SetIsMouseLocked()` and `self.activeCameraController:SetMouseLockOffset()`)
 
 # PlayerModule/CameraModule/CameraUtils.luau
+
 # PlayerModule/CameraModule/CameraInput.luau
 # PlayerModule/CameraModule/ClassicCamera.luau
 # PlayerModule/CameraModule/OrbitalCamera.luau
