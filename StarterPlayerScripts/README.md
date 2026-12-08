@@ -149,11 +149,21 @@
     ```
 
 ### CameraModule:OnUserGameSettingsPropertyChanged(propertyName: string)
+- Simply calls `self:ActivateCameraController()` if the `propertyName` is `ComputerCameraMovementMode` or `TouchCameraMovementMode`
+
 ### CameraModule:OnPreferredInputChanged()
-### CameraModule:Update(dt)
+- Calls `self:ActivateCameraController()` (why even is this a method.)
+
+### CameraModule:Update(dt: number)
+- Exits immediately if no `self.activeCameraController`.
+- Calls the following methods on `self.activeCameraController()`:
+    - `UpdateMouseBehavior()`
+    - `Update()`, which returns `newCameraCFrame` and `newCameraFocus`
+- If there is an occlusion module and it is not marked for being skipped, then change 
 
 ### CameraModule:OnCharacterAdded(char: Model, player: Player)
 - Forwards to `self.activeOcclusionModule:CharacterAdded()`.
+
 ### CameraModule:OnCharacterRemoving(char, player)
 - Forwards to `self.activeOcclusionModule:CharacterRemoving()`.
 
