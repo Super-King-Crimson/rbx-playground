@@ -45,30 +45,34 @@
 
 ## Constants
 ### local PLAYER_CAMERA_PROPERTIES = {...}
-```
-"CameraMinZoomDistance",
-"CameraMaxZoomDistance",
-"CameraMode",
-"DevCameraOcclusionMode",
-"DevComputerCameraMode", (Corresponds to StarterPlayer.DevComputerCameraMovementMode)
-"DevTouchCameraMode", (Corresponds to StarterPlayer.DevTouchCameraMovementMode)
+```luau
+t = {
+    "CameraMinZoomDistance",
+    "CameraMaxZoomDistance",
+    "CameraMode",
+    "DevCameraOcclusionMode",
+    "DevComputerCameraMode",    -- (Corresponds to StarterPlayer.DevComputerCameraMovementMode)
+    "DevTouchCameraMode",       -- (Corresponds to StarterPlayer.DevTouchCameraMovementMode)
 
--- Character movement mode
-"DevComputerMovementMode",
-"DevTouchMovementMode",
-"DevEnableMouseLock", (Corresponds to StarterPlayer.EnableMouseLockOption)
+    -- Character movement mode
+    "DevComputerMovementMode",
+    "DevTouchMovementMode",
+    "DevEnableMouseLock",       -- (Corresponds to StarterPlayer.EnableMouseLockOption)
+}
 ```
 
 ### local USER_GAME_SETTINGS_PROPERTIES = {...}
-```
-"ComputerCameraMovementMode",
-"ComputerMovementMode",
-"ControlMode",
-"GamepadCameraSensitivity",
-"MouseSensitivity",
-"RotationType",
-"TouchCameraMovementMode",
-"TouchMovementMode",
+```luau
+t = {
+    "ComputerCameraMovementMode",
+    "ComputerMovementMode",
+    "ControlMode",
+    "GamepadCameraSensitivity",
+    "MouseSensitivity",
+    "RotationType",
+    "TouchCameraMovementMode",
+    "TouchMovementMode",
+}
 ```
 
 ## Fields
@@ -124,7 +128,7 @@
 - Accepts an entry from `PLAYER_CAMERA_PROPERTIES`, doing the following:
     - `CameraMode`: only handles switching to and from first person view.
         - For some reason this is the snippet:
-        ```lua
+        ```luau
         -- Note: The case "Classic" is used for all other views and does not correspond only to the ClassicCamera module
         if Players.LocalPlayer.CameraMode == Enum.CameraMode.LockFirstPerson then
             -- Locked in first person, use ClassicCamera which supports 
@@ -188,6 +192,78 @@
     - set them for the `activeCameraController` (`self.activeCameraController:SetIsMouseLocked()` and `self.activeCameraController:SetMouseLockOffset()`)
 
 # PlayerModule/CameraModule/CameraUtils.luau
+- Buncha math utility functions.
+
+## Subclass: CameraUtils.Spring
+- Critically damped spring class for fluid motion effects.
+- Uses a really cool pattern I've never seen before for luau subclasses:
+```luau
+local Class = {}
+Class.__index = Class
+
+local Subclass = {}
+do
+    Subclass.__index = Subclass
+
+    function Subclass.new(arg)
+        local self = {}
+        self.field = arg
+        setmetatable(self, Subclass)
+    end
+
+    function Subclass.method(self: Subclass)
+        print(self.field)
+    end
+end
+
+Class.Subclass = Subclass
+```
+- Will probably use this in the future. idk why you do a `do ... end` block. maybe so you can fold it?
+
+### Fields
+```luau
+Spring.freq
+Spring.goal
+Spring.pos
+Spring.vel
+```
+
+### Spring.new(freq: number, pos: Vector3): Spring
+- Initializes self.freq to `freq`, sets `self.vel` to 0, and sets `self.goal` and `self.pos` to `pos`
+
+### Spring.step()
+- fuck if ik. probably something springy?
+
+## Methods
+### CameraUtils.map(x: number, inMin: number, inMax: number, outMin: number, outMax: number): number
+- maps a value from one range to another (THIS IS HUGE. IVE GENUINELY BEEN LOOKING FOR THIS.)
+```luau
+function CameraUtils.map(x: number, inMin: number, inMax: number, outMin: number, outMax: number): number
+    return (x - inMin)*(outMax - outMin)/(inMax - inMin) + outMin
+end
+```
+
+### CameraUtils.mapClamp(x: number, inMin: number, inMax: number, outMin: number, outMax: number): number
+- map, but the output cannot be bigger than `outMax` or smaller than `outMin`.
+
+### CameraUtils.getLooseBoundingSphere(parts: {BasePart})
+- Ritter's loose bounding sphere algorithm
+- ***TODO:*** figure out what ts does???
+
+### CameraUtils.sanitizeAngle(a: number): number
+- Accepts an angle `a` in radians and returns that angle in a range from [-pi, pi)
+
+### CameraUtils.Round(num: number, places: number): number
+- Rounds `num` to `places`.
+
+### CameraUtils.IsFinite(val: number): boolean
+- Returns true if `val` is not NaN, math.huge or -math.huge
+
+### CameraUtils.IsFiniteVector3(vec3: Vector3): boolean
+- Returns true if each component of `vec3` is finite (following `CameraUtils.IsFinite`)
+
+### CameraUtils.GetAngleBetweenXZVectors(v1: Vector3, v2: Vector3): number
+- what
 
 # PlayerModule/CameraModule/CameraInput.luau
 # PlayerModule/CameraModule/ClassicCamera.luau
