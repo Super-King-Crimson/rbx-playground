@@ -263,7 +263,69 @@ end
 - Returns true if each component of `vec3` is finite (following `CameraUtils.IsFinite`)
 
 ### CameraUtils.GetAngleBetweenXZVectors(v1: Vector3, v2: Vector3): number
-- what
+- okay this is gonna take so much explaining.
+- basically this uses linear algebra and vector calculations to get the angle between the X and Z components of `v1` and `v2`
+- to get the angle between two vectors, you take the arctangent of their cross product over their dot product:
+    - the cross product is found by multiplying the opposite components of each vector, and then subtracting them
+    - the dot product is found by multiplying matching components of each vector, and then adding them
+- therefore, to get the angle between the x and z components, do:
+```luau
+local v1: Vector3
+local v2: Vector3
+
+local cross = v1.X * v2.Z - v1.Z * v2.X
+local dot = v1.X * v2.X - v1.Z * v2.Z
+local theta = math.atan(cross / dot)
+-- However, this will give you an angle between 0 and pi radians.
+-- To get an angle between -pi/2 and pi/2 radians (so you can know the direction of rotation),
+-- use `math.atan2` instead
+local signedTheta = math.atan2(cross, dot)
+```
+
+### CameraUtils.RotateVectorByAngleAndRound(camLook: Vector3, rotateAngle: number, roundAmount: number): number
+- By 'angle,' it means 'XZ angle'
+- Also there's a 0% chance this works dude. It never converts to degrees lmao
+- yeah no it just doesn't work.
+
+### local function SCurveTranform(t: number)
+- TRANSFORM. GODDAMMIT ALLYOURBLOX
+- dude istg i gotta learn a new concept every 3 seconds in this fkn util module
+- ok i have no idea what this could possibly be for.
+
+### local function toSCurveSpace(t: number)
+- same with this
+
+### local function toSCurveSpace(t: number)
+- and this
+
+### function CameraUtils.GamepadLinearToCurve(thumbstickPosition: Vector2)
+
+### function CameraUtils.ConvertCameraModeEnumToStandard(enumValue:
+- hey ive heard of this one! it's like 60 lines holy shit how many enums are there???
+- pretty self explanatory tho
+
+### local function getMouse()
+- literally just a safe wrapper around `game:GetService("Players").LocalPlayer:GetMouse()` that waits until the player spawns in
+- Uses `GetPropertyChangedSignal`, this really seems like a good method I should use it more
+```luau
+local lp = game:GetService("Players").LocalPlayer
+if not lp then
+    game:GetService("Players"):GetPropertyChangedSignal("LocalPlayer"):Wait()
+    lp = game:GetService("Players").LocalPlayer
+end
+```
+
+### function CameraUtils.setMouseIconOverride(icon: string)
+
+### function CameraUtils.restoreMouseIcon()
+
+### function CameraUtils.setMouseBehaviorOverride(value: Enum.MouseBehavior)
+
+### function CameraUtils.restoreMouseBehavior()
+
+### function CameraUtils.setRotationTypeOverride(value: Enum.RotationType)
+
+### function CameraUtils.restoreRotationType()
 
 # PlayerModule/CameraModule/CameraInput.luau
 # PlayerModule/CameraModule/ClassicCamera.luau
