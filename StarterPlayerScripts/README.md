@@ -299,6 +299,7 @@ local signedTheta = math.atan2(cross, dot)
 - and this
 
 ### function CameraUtils.GamepadLinearToCurve(thumbstickPosition: Vector2)
+- and this. it uses the above shit tho so
 
 ### function CameraUtils.ConvertCameraModeEnumToStandard(enumValue:
 - hey ive heard of this one! it's like 60 lines holy shit how many enums are there???
@@ -316,16 +317,36 @@ end
 ```
 
 ### function CameraUtils.setMouseIconOverride(icon: string)
+- Changes `Mouse.Icon` to `icon` with extra steps:
+    - There are two module local variables, `savedMouseIcon` and `lastMouseIconOverride`.
+    - If `Mouse.Icon` is ***NOT*** equal to the `lastMouseIconOverride`, save `Mouse.Icon` into `savedMouseIcon`.
+    - Before setting the mouse icon, `icon` is saved into `lastMouseIconOverride`.
+        - `savedMouseIcon` and `lastMouseIconOverride` are initialized as `nil`, so `savedMouseIcon` will be set to `Mouse.Icon` the first time this method is called.
+- Pair method with `restoreMouseIcon`.
 
 ### function CameraUtils.restoreMouseIcon()
+- If `lastMouseIconOverride` is `Mouse.Icon` (another script did ***NOT*** override it), then set it to `savedMouseIcon`
+- Pair method with `setMouseIconOverride`.
+- You could do the following sequence:
+    - call `setMouseIconOverride`. This will save the previous mouse icon to `savedMouseIcon`, and the new one to `lastMouseIconOverride`
+    - call `restoreMouseIcon()`. This will clear `lastMouseIconOverride`, and set the mouse icon back to `savedMouseIcon`.
 
 ### function CameraUtils.setMouseBehaviorOverride(value: Enum.MouseBehavior)
+- Literally the same thing as `setMouseIconOverride` but for `UserInputService.MouseBehavior`.
+- Pair method with `restoreMouseBehavior`.
 
 ### function CameraUtils.restoreMouseBehavior()
+- The same thing as `restoreMouseIcon` but for `UserInputService.MouseBehavior`.
+- Pair method with `setMouseBehaviorOverride`.
 
 ### function CameraUtils.setRotationTypeOverride(value: Enum.RotationType)
+- The same thing as `setMouseIconOverride` but for `UserGameSettings.RotationType`.
+- Pair method with `restoreRotationType`.
 
 ### function CameraUtils.restoreRotationType()
+- The same thing as `restoreMouseIcon` but for `UserGameSettings.RotationType`.
+- Pair method with `restoreRotationType`.
+- This is an interesting pattern. I'll refer to it as the ***override/restore pattern***.
 
 # PlayerModule/CameraModule/CameraInput.luau
 # PlayerModule/CameraModule/ClassicCamera.luau
