@@ -349,6 +349,10 @@ end
 - This is an interesting pattern. I'll refer to it as the ***override/restore pattern***.
 
 # PlayerModule/CameraModule/CameraInput.luau
+- Oh boy a nonstrict module we're fucked
+- AND it uses that weird `do ... end` pattern to define the WHOLE MODULE wtf?
+- Ok but this just seems to be the controls for the camera as a whole. that's p useful this'll be a good read
+
 # PlayerModule/CameraModule/ClassicCamera.luau
 # PlayerModule/CameraModule/OrbitalCamera.luau
 # PlayerModule/CameraModule/LegacyCamera.luau
